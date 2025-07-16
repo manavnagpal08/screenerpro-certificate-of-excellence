@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screener Pro Certification</title>
+    <!-- Tailwind CSS CDN for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box; /* Include padding in element's total width and height */
+        }
+        .certificate-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            border: 2px solid #00cec9;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .certificate-header {
+            margin-bottom: 30px;
+        }
+        .certificate-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        .certificate-header p {
+            font-size: 1.2rem;
+            color: #4a5568;
+        }
+        .certificate-body {
+            margin-bottom: 40px;
+        }
+        .certificate-body h2 {
+            font-size: 3rem;
+            font-weight: 600;
+            color: #00cec9;
+            margin-bottom: 20px;
+        }
+        .certificate-body p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #2d3748;
+        }
+        .candidate-name {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0077B5; /* LinkedIn blue */
+            margin: 20px 0;
+            text-transform: capitalize;
+        }
+        .score-info {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-top: 15px;
+        }
+        .verification-link {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        .verification-link a {
+            color: #00cec9;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+        }
+        .button-group button {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            min-width: 180px; /* Ensure buttons have a minimum width */
+        }
+        .button-group button:hover {
+            transform: translateY(-2px);
+        }
+        .linkedin-button {
+            background-color: #0077B5;
+            color: white;
+            border: none;
+        }
+        .linkedin-button:hover {
+            background-color: #005f91;
+        }
+        .download-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+        }
+        .download-button:hover {
+            background-color: #388E3C;
+        }
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #00cec9;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .error-message {
+            color: #e53e3e;
+            font-weight: 600;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .screener-pro-logo {
+            width: 150px; /* Adjust size as needed */
+            margin-bottom: 20px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .certificate-container {
+                padding: 20px;
+            }
+            .certificate-header h1 {
+                font-size: 2rem;
+            }
+            .certificate-body h2 {
+                font-size: 2.2rem;
+            }
+            .candidate-name {
+                font-size: 2rem;
+            }
+            .score-info {
+                font-size: 1.2rem;
+            }
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .button-group button {
+                width: 100%;
+            }
+        }
+    </style>
+    <!-- Firebase SDK (Client-side) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <!-- html2pdf.js for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="certificate-container" id="certificateContent">
+        <!-- Placeholder for Screener Pro Logo -->
+        <img src="https://placehold.co/150x50/00cec9/ffffff?text=Screener+Pro" alt="Screener Pro Logo" class="screener-pro-logo mx-auto">
+        <div class="certificate-header">
+            <h1>Screener Pro Certification of Excellence</h1>
+            <p>This is to certify that</p>
+        </div>
+        <div class="certificate-body">
+            <h2 class="candidate-name" id="candidateName"></h2>
+            <p class="text-lg">has been screened by Screener Pro and ranked among the</p>
+            <p class="score-info text-2xl font-bold text-green-600" id="rankAchieved"></p>
+            <p class="score-info" id="screenerScore"></p>
+            <p class="score-info" id="dateScreened"></p>
+        </div>
+        <div class="verification-link">
+            <p>✅ Verified at: <a id="verificationLink" href="#"></a></p>
+        </div>
+        <div class="button-group">
+            <button class="linkedin-button" id="linkedinShareButton">Share on LinkedIn</button>
+            <button class="download-button" id="downloadPdfButton">Download Certificate (PDF)</button>
+        </div>
+        <div id="loadingSpinner" class="loading-spinner"></div>
+        <div id="errorMessage" class="error-message hidden"></div>
+    </div>
+
+    <script>
+        // Global variables provided by the Canvas environment
+        // These will be automatically populated when deployed via Canvas/Firebase Hosting.
+        // For local testing, you might temporarily hardcode firebaseConfig and app_id.
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const app_id = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // Initialize Firebase
+        let firebaseApp;
+        let db;
+        try {
+            if (Object.keys(firebaseConfig).length > 0) {
+                firebaseApp = firebase.initializeApp(firebaseConfig);
+                db = firebaseApp.firestore();
+            } else {
+                displayError("Firebase configuration is missing. Cannot load certificate data.");
+                hideLoadingSpinner();
+            }
+        } catch (e) {
+            displayError("Error initializing Firebase: " + e.message);
+            hideLoadingSpinner();
+        }
+
+        // Function to extract certificate ID from the URL path
+        // Expected URL format: https://yourdomain.com/certificate/{id}
+        function getCertificateIdFromUrl() {
+            const path = window.location.pathname;
+            const parts = path.split('/');
+            // Check if the last part is the ID and the second to last is 'certificate'
+            if (parts.length > 2 && parts[parts.length - 2] === 'certificate') {
+                return parts[parts.length - 1];
+            }
+            return null; // ID not found in the expected path
+        }
+
+        async function loadCertificate() {
+            const certificateId = getCertificateIdFromUrl();
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Show loading spinner and hide error message initially
+            loadingSpinner.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+
+            if (!certificateId) {
+                displayError("Certificate ID not found in URL. Please ensure the URL is in the format: /certificate/{id}");
+                hideLoadingSpinner();
+                return;
+            }
+
+            if (!db) {
+                displayError("Firestore is not initialized. Cannot fetch data.");
+                hideLoadingSpinner();
+                return;
+            }
+
+            try {
+                // Construct the Firestore document reference using the app_id
+                const docRef = db.collection(`artifacts/${app_id}/public/data/certificates`).doc(certificateId);
+                const doc = await docRef.get();
+
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('candidateName').innerText = data.candidate_name;
+                    document.getElementById('rankAchieved').innerText = `🏅 ${data.rank_achieved}`;
+                    document.getElementById('screenerScore').innerText = `Screener Score: ${data.score}/100`;
+                    document.getElementById('dateScreened').innerText = `Date: ${data.date_screened}`;
+                    
+                    const verificationLinkElement = document.getElementById('verificationLink');
+                    const currentUrl = window.location.href; // Get the full current URL
+                    verificationLinkElement.href = currentUrl;
+                    verificationLinkElement.innerText = currentUrl;
+
+                    // Set up LinkedIn Share Button
+                    const linkedinShareButton = document.getElementById('linkedinShareButton');
+                    linkedinShareButton.onclick = () => {
+                        const shareUrl = encodeURIComponent(currentUrl);
+                        const title = encodeURIComponent(`Screener Pro Certification for ${data.candidate_name}`);
+                        const summary = encodeURIComponent(`I am proud to announce that ${data.candidate_name} has been certified by Screener Pro as a ${data.rank_achieved} with a score of ${data.score}/100!`);
+                        // Open LinkedIn share dialog in a new small window
+                        const linkedinWindow = window.open(`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${title}&summary=${summary}`, '_blank', 'width=600,height=400');
+                        if (linkedinWindow) {
+                            linkedinWindow.focus();
+                        }
+                    };
+
+                    // Set up Download PDF Button
+                    const downloadPdfButton = document.getElementById('downloadPdfButton');
+                    downloadPdfButton.onclick = () => {
+                        const element = document.getElementById('certificateContent'); // The container to convert to PDF
+                        const opt = {
+                            margin:       10,
+                            filename:     `ScreenerPro_Certificate_${data.candidate_name.replace(/\s/g, '_')}.pdf`,
+                            image:        { type: 'jpeg', quality: 0.98 },
+                            html2canvas:  { scale: 2, logging: true, dpi: 192, letterRendering: true },
+                            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                        };
+                        // Use html2pdf library to generate and save the PDF
+                        html2pdf().set(opt).from(element).save();
+                    };
+
+                } else {
+                    displayError("Certificate not found. Please check the ID or ensure it's valid.");
+                }
+            } catch (error) {
+                displayError("Error fetching certificate data: " + error.message);
+            } finally {
+                hideLoadingSpinner(); // Always hide spinner when done
+            }
+        }
+
+        // Helper function to display error messages
+        function displayError(message) {
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.innerText = message;
+            errorMessage.classList.remove('hidden');
+            // Clear content if error
+            document.getElementById('candidateName').innerText = '';
+            document.getElementById('rankAchieved').innerText = '';
+            document.getElementById('screenerScore').innerText = '';
+            document.getElementById('dateScreened').innerText = '';
+            document.getElementById('verificationLink').innerText = '';
+            document.getElementById('verificationLink').href = '#';
+        }
+
+        // Helper function to hide the loading spinner
+        function hideLoadingSpinner() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            loadingSpinner.classList.add('hidden');
+        }
+
+        // Load certificate data when the page loads
+        window.onload = loadCertificate;
+    </script>
+</body>
+</html>
